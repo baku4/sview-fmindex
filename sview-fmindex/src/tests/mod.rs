@@ -6,5 +6,6 @@ pub mod result_answer;
 mod get_accurate_result;
 mod config_invariance;
 mod text_encoders_consistency;
+mod input_validation;
 
 mod readme;

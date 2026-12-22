@@ -39,6 +39,10 @@ pub enum BuildError {
     #[error("The symbol count ({1}) exceeds the maximum for the chosen block type ({0}). Try using a larger block type or reducing the number of symbols.")]
     SymbolCountOver(u32, u32),
 
+    /// The text is too long to be addressed by the chosen position type.
+    #[error("The text length ({1}) exceeds the maximum for the chosen position type ({0}). Try using a larger position type.")]
+    TextLengthOver(u64, usize),
+
     /// The length of the provided text does not match the length declared during builder initialization.
     #[error("Mismatched text length: expected {0} bytes, but got {1} bytes.")]
     UnmatchedTextLength(usize, usize),
@@ -56,6 +60,17 @@ pub enum BuildError {
     InvalidConfig(String),
 }
 
+// The longest text whose positions and counts all fit in `P`.
+// Every value stored in or computed from the index is at most the text length.
+fn max_text_len<P: Position>() -> u64 {
+    // `u64` is handled separately because `1_u64 << 64` overflows.
+    if P::BITS >= u64::BITS {
+        u64::MAX
+    } else {
+        (1_u64 << P::BITS) - 1
+    }
+}
+
 impl<P: Position, B: Block, E: TextEncoder> FmIndexBuilder<P, B, E> {
     // ================================================
     // Set up builder
@@ -70,6 +85,10 @@ impl<P: Position, B: Block, E: TextEncoder> FmIndexBuilder<P, B, E> {
 
         if symbol_count > B::MAX_SYMBOL {
             return Err(BuildError::SymbolCountOver(B::MAX_SYMBOL, symbol_count));
+        }
+        let max_text_len = max_text_len::<P>();
+        if text_len as u64 > max_text_len {
+            return Err(BuildError::TextLengthOver(max_text_len, text_len));
         }
 
         // Generate headers
