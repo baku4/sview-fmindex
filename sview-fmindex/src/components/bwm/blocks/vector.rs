@@ -7,9 +7,12 @@ Three types are supported:
 - `u128`
 
 Using the more small bits makes the algorithm faster, but the size of the struct is the larger than of long bits.
+
+This trait is sealed.
 */
 pub trait Vector:
-    Sized
+    crate::sealed::Sealed
+    + Sized
     + Send + Sync
     + std::ops::Not<Output = Self>
     + std::ops::BitAnd<Output = Self>

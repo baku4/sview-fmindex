@@ -1,3 +1,5 @@
+// Sealed trait
+mod sealed;
 // Core types
 mod text_length;
 pub use text_length::Position;
